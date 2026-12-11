@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar' : 'Nuevo' }} {{ meta.singular | lowercase }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <div class="form-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo identificacion</mat-label>
+      <mat-select formControlName="TipoIdentificacionId">
+        <mat-option *ngFor="let o of options['tipo-identificacion']" [value]="o.Id">{{ o.Label }}</mat-option>
+      </mat-select>
+      <mat-error>{{ errorText(form.controls['TipoIdentificacionId']) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Identificacion</mat-label>
+      <input matInput type="text" formControlName="Identificacion" maxlength="20">
+      <mat-error>{{ errorText(form.controls['Identificacion']) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput type="text" formControlName="Nombre" maxlength="150">
+      <mat-error>{{ errorText(form.controls['Nombre']) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="Email" maxlength="120">
+      <mat-error>{{ errorText(form.controls['Email']) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Telefono</mat-label>
+      <input matInput type="text" formControlName="Telefono" maxlength="30">
+      <mat-error>{{ errorText(form.controls['Telefono']) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Direccion</mat-label>
+      <textarea matInput rows="3" formControlName="Direccion" maxlength="250"></textarea>
+      <mat-error>{{ errorText(form.controls['Direccion']) }}</mat-error>
+    </mat-form-field>
+    <div class="full"><mat-checkbox formControlName="Activo">Activo</mat-checkbox></div>
+    </div>
+    <p class="form-error" *ngIf="serverMessage">{{ serverMessage }}</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancel()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving">Guardar</button>
+  </mat-dialog-actions>
+</form>

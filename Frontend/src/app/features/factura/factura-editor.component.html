@@ -1,0 +1,148 @@
+<div class="barra">
+  <button mat-icon-button (click)="volver()" matTooltip="Volver"><mat-icon>arrow_back</mat-icon></button>
+  <h2>{{ facturaId ? 'Editar factura' : 'Nueva factura' }}</h2>
+  <span class="spacer"></span>
+  <button mat-stroked-button type="button" (click)="descargar()">
+    <mat-icon>download</mat-icon> Descargar PDF
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="guardar()" [disabled]="guardando || cargando">
+    <mat-icon>save</mat-icon> Guardar factura
+  </button>
+</div>
+
+<mat-progress-bar *ngIf="cargando || guardando" mode="indeterminate"></mat-progress-bar>
+
+<div class="tarjeta">
+  <h3>Cabecera</h3>
+  <form class="cabecera" [formGroup]="cabecera">
+    <mat-form-field appearance="outline">
+      <mat-label>Numero</mat-label>
+      <input matInput formControlName="Numero" maxlength="20">
+      <mat-error>Campo obligatorio</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="Estado">
+        <mat-option *ngFor="let e of estados" [value]="e">{{ e }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha emision</mat-label>
+      <input matInput [matDatepicker]="pkEmision" formControlName="FechaEmision">
+      <mat-datepicker-toggle matSuffix [for]="pkEmision"></mat-datepicker-toggle>
+      <mat-datepicker #pkEmision></mat-datepicker>
+      <mat-error>Campo obligatorio</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha vencimiento</mat-label>
+      <input matInput [matDatepicker]="pkVencimiento" formControlName="FechaVencimiento">
+      <mat-datepicker-toggle matSuffix [for]="pkVencimiento"></mat-datepicker-toggle>
+      <mat-datepicker #pkVencimiento></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="ancho2">
+      <mat-label>Cliente</mat-label>
+      <mat-select formControlName="ClienteId">
+        <mat-option *ngFor="let c of clientes" [value]="c.Id">{{ c.Nombre }} ({{ c.Identificacion }})</mat-option>
+      </mat-select>
+      <mat-error>Seleccione cliente</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="ancho2">
+      <mat-label>Forma de pago</mat-label>
+      <mat-select formControlName="FormaPagoId">
+        <mat-option *ngFor="let p of pagos" [value]="p.Id">{{ p.Label }}</mat-option>
+      </mat-select>
+      <mat-error>Seleccione forma de pago</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="ancho4">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput rows="2" formControlName="Observaciones"></textarea>
+    </mat-form-field>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <h3>Detalle</h3>
+  <div class="tabla-scroll">
+    <table class="lineas">
+      <thead>
+        <tr>
+          <th class="prod">Producto</th>
+          <th>Descripcion</th>
+          <th class="num">Cantidad</th>
+          <th class="num">Precio unitario</th>
+          <th class="num">Descuento</th>
+          <th class="imp">Impuesto</th>
+          <th class="num" style="text-align: right">Total</th>
+          <th class="acc"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let g of lineas.controls; let i = index" [formGroup]="g">
+          <td class="prod">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="ProductoId" placeholder="Producto">
+                <mat-option *ngFor="let p of productos" [value]="p.Id">{{ p.Codigo }} - {{ p.Nombre }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </td>
+          <td>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput formControlName="Descripcion" maxlength="250" placeholder="Descripcion">
+            </mat-form-field>
+          </td>
+          <td class="num">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput type="number" step="any" formControlName="Cantidad">
+            </mat-form-field>
+          </td>
+          <td class="num">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput type="number" step="any" formControlName="PrecioUnitario">
+            </mat-form-field>
+          </td>
+          <td class="num">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput type="number" step="any" formControlName="Descuento">
+            </mat-form-field>
+          </td>
+          <td class="imp">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="ImpuestoId" placeholder="Impuesto">
+                <mat-option *ngFor="let i of impuestos" [value]="i.Id">{{ i.Nombre }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </td>
+          <td class="total">{{ moneda(totalLinea(g)) }}</td>
+          <td class="acc">
+            <button mat-icon-button type="button" (click)="quitar(i)" matTooltip="Quitar linea"><mat-icon>delete</mat-icon></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <button mat-stroked-button type="button" (click)="agregar()"><mat-icon>add</mat-icon> Agregar linea</button>
+
+  <div class="totales">
+    <div>Subtotal<strong>{{ moneda(totales.subtotal) }}</strong></div>
+    <div>Descuento<strong>{{ moneda(totales.descuento) }}</strong></div>
+    <div>Impuestos<strong>{{ moneda(totales.impuestos) }}</strong></div>
+    <div>Total<strong>{{ moneda(totales.total) }}</strong></div>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="acciones-visor">
+    <h3 style="margin: 0">Vista previa del PDF</h3>
+    <span class="spacer"></span>
+    <button mat-stroked-button type="button" (click)="actualizarVista()"><mat-icon>refresh</mat-icon> Actualizar</button>
+  </div>
+  <iframe *ngIf="vistaUrl; else sinVista" class="visor" [src]="vistaUrl" title="Vista previa de la factura"></iframe>
+  <ng-template #sinVista><div class="visor-vacio">{{ vistaMensaje }}</div></ng-template>
+</div>

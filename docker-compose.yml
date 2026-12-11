@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: facturacion-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:5432"   # expuesta para que Visual Studio se conecte por localhost
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: facturacion-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+      JWT_KEY: ${JWT_KEY}
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+      JWT_MINUTES: ${JWT_MINUTES:-60}
+      AUTH_USER: ${AUTH_USER}
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    ports:
+      - "${APP_PORT}:8080"
+
+  front:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: facturacion-front
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: http://localhost:${APP_PORT}     # URL de la API tal como la ve el NAVEGADOR
+      APP_NAME: Facturacion
+    ports:
+      - "${FRONT_PORT}:80"
+
+volumes:
+  pgdata:

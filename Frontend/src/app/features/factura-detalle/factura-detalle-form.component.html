@@ -1,0 +1,72 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar' : 'Nueva' }} linea de factura</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Factura</mat-label>
+        <mat-select formControlName="FacturaId">
+          <mat-option *ngFor="let o of options['factura']" [value]="o.Id">{{ o.Label }}</mat-option>
+        </mat-select>
+        <mat-error>{{ errorText(form.controls['FacturaId']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Producto</mat-label>
+        <mat-select formControlName="ProductoId">
+          <mat-option *ngFor="let o of options['producto']" [value]="o.Id">{{ o.Label }}</mat-option>
+        </mat-select>
+        <mat-error>{{ errorText(form.controls['ProductoId']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Descripcion</mat-label>
+        <textarea matInput rows="2" formControlName="Descripcion" maxlength="250"></textarea>
+        <mat-error>{{ errorText(form.controls['Descripcion']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Cantidad</mat-label>
+        <input matInput type="number" formControlName="Cantidad" step="any">
+        <mat-error>{{ errorText(form.controls['Cantidad']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Precio unitario</mat-label>
+        <input matInput type="number" formControlName="PrecioUnitario" step="any">
+        <mat-error>{{ errorText(form.controls['PrecioUnitario']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descuento</mat-label>
+        <input matInput type="number" formControlName="Descuento" step="any">
+        <mat-error>{{ errorText(form.controls['Descuento']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Impuesto</mat-label>
+        <mat-select formControlName="ImpuestoId">
+          <mat-option *ngFor="let o of options['impuesto']" [value]="o.Id">{{ o.Label }}</mat-option>
+        </mat-select>
+        <mat-error>{{ errorText(form.controls['ImpuestoId']) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Porcentaje impuesto</mat-label>
+        <input matInput type="number" formControlName="PorcentajeImpuesto" readonly>
+      </mat-form-field>
+
+      <div class="full resumen">
+        <div>Subtotal<strong>{{ moneda(calculo.subtotal) }}</strong></div>
+        <div>Impuesto<strong>{{ moneda(calculo.impuesto) }}</strong></div>
+        <div>Total linea<strong>{{ moneda(calculo.total) }}</strong></div>
+      </div>
+    </div>
+    <p class="form-error" *ngIf="serverMessage">{{ serverMessage }}</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancel()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving">Guardar</button>
+  </mat-dialog-actions>
+</form>
